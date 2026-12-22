@@ -44,7 +44,7 @@ test("an address with no contract is NOT_FOUND, not an error", async () => {
   const answer = await ask(fakeLedger());
   assert.equal(answer.verdict, "NOT_FOUND");
   assert.equal(answer.code, null);
-  assert.equal(answer.live.callableNow, false);
+  assert.equal(answer.live, null);
 });
 
 test("the code id is the hash of the code, and knownCode says whether it changed", async () => {
@@ -59,14 +59,14 @@ test("the code id is the hash of the code, and knownCode says whether it changed
 test("days left come from whichever runs out first, the contract or its code", async () => {
   const code = wasmImporting("l._");
   const contractFirst = fakeLedger().wasmContract(ID, code, { liveUntil: LEDGER + 3 * DAY, codeLiveUntil: LEDGER + 9 * DAY });
-  assert.deepEqual((await ask(contractFirst)).live, { callableNow: true, daysLeft: 3 });
+  assert.deepEqual((await ask(contractFirst)).live, { expired: false, daysLeft: 3 });
   const codeFirst = fakeLedger().wasmContract(ID, code, { liveUntil: LEDGER + 9 * DAY, codeLiveUntil: LEDGER + 1.5 * DAY });
-  assert.deepEqual((await ask(codeFirst)).live, { callableNow: true, daysLeft: 1.5 });
+  assert.deepEqual((await ask(codeFirst)).live, { expired: false, daysLeft: 1.5 });
 });
 
-test("an expired contract is not callable now", async () => {
+test("an expired contract is reported as expired", async () => {
   const answer = await ask(fakeLedger().wasmContract(ID, wasmImporting("l._"), { liveUntil: LEDGER - 1 }));
-  assert.deepEqual(answer.live, { callableNow: false, daysLeft: 0 });
+  assert.deepEqual(answer.live, { expired: true, daysLeft: 0 });
   assert.equal(answer.verdict, "SEALED");
 });
 
@@ -79,4 +79,12 @@ test("the answer says where and when it was read", async () => {
   const ledger = fakeLedger().wasmContract(ID, wasmImporting("l._"));
   assert.deepEqual((await ask(ledger, { network: "testnet" })).readFrom, { network: "testnet", ledger: LEDGER });
   assert.ok(ledger.reads.every((read) => read.network === "testnet"));
+});
+
+test("a ledger function newer than this code gives an error, never SEALED", async () => {
+  // Every ledger function up to Protocol 30 is known. A later one could be a new way to replace code.
+  await assert.rejects(ask(fakeLedger().wasmContract(ID, wasmImporting("l._", "l.k"))), { name: "LookupError" });
+  await assert.rejects(ask(fakeLedger().wasmContract(ID, wasmImporting("z._"))), { name: "LookupError" });
+  const known = [..."_0123456789abcdefghi"].filter((name) => name !== "6").map((name) => `l.${name}`);
+  assert.equal((await ask(fakeLedger().wasmContract(ID, wasmImporting(...known)))).verdict, "SEALED");
 });

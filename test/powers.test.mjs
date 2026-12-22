@@ -61,13 +61,23 @@ const powers = [
   ["revocable", 2, { canFreeze: true, canClawBack: false, needsApproval: false }],
   ["clawback", 8 | 2, { canFreeze: true, canClawBack: true, needsApproval: false }],
 ];
+const fixed = [
+  ["an issuer that can still sign can change its settings", { flags: 0 }, false],
+  ["settings marked immutable are fixed", { flags: 4 }, true],
+  ["an issuer nobody can sign for has fixed settings", { flags: 2, master: 0 }, true],
+];
+for (const [what, setup, powersAreFixed] of fixed) {
+  test(`token powers: ${what}`, async () => {
+    assert.equal((await ask(token([usd]).account(ISSUER, setup))).token.powersAreFixed, powersAreFixed);
+  });
+}
 for (const [what, flags, expected] of powers) {
   test(`a Stellar asset is BUILT_IN_TOKEN, with what its issuer can do: ${what}`, async () => {
     const answer = await ask(token([usd]).account(ISSUER, { flags }));
     assert.equal(answer.verdict, "BUILT_IN_TOKEN");
     assert.equal(answer.code, null);
-    assert.deepEqual(answer.token, { asset: "USD", issuer: ISSUER, ...expected });
-    assert.deepEqual(answer.live, { callableNow: true, daysLeft: 30 });
+    assert.deepEqual(answer.token, { asset: "USD", issuer: ISSUER, issuerExists: true, ...expected, powersAreFixed: false });
+    assert.deepEqual(answer.live, { expired: false, daysLeft: 30 });
   });
 }
 
@@ -78,11 +88,17 @@ test("a token's admin is named too", async () => {
 
 test("XLM has no issuer, so nobody can freeze it or claw it back", async () => {
   const answer = await ask(token([assetInfo("Native")]));
-  assert.deepEqual(answer.token, { asset: "XLM", issuer: null, canFreeze: false, canClawBack: false, needsApproval: false });
+  assert.deepEqual(answer.token, {
+    asset: "XLM", issuer: null, issuerExists: null, canFreeze: false, canClawBack: false, needsApproval: false, powersAreFixed: true,
+  });
 });
 
-test("a token whose issuer cannot be read gives an error, never a guess", async () => {
-  await assert.rejects(ask(token([usd])), { name: "LookupError" });
+test("an issuer account that was closed has no powers, but its owner can open it again", async () => {
+  const { token: found } = await ask(token([usd]));
+  assert.deepEqual([found.issuerExists, found.canFreeze, found.canClawBack, found.powersAreFixed], [false, false, false, false]);
+});
+
+test("a token whose asset cannot be read gives an error, never a guess", async () => {
   await assert.rejects(ask(token([])), { name: "LookupError" });
 });
 
@@ -94,7 +110,7 @@ test("a contract that runs code held by another contract is CHANGEABLE, and says
   assert.equal(answer.verdict, "CHANGEABLE");
   assert.deepEqual(answer.code, { id: "cd".repeat(32), changeRoutes: ["code-held-by-another-contract"], controlledBy: OWNER, callsOtherContracts: null });
   assert.equal(answer.changedSinceKnown, true);
-  assert.deepEqual(answer.live, { callableNow: true, daysLeft: 2 });
+  assert.deepEqual(answer.live, { expired: false, daysLeft: 2 });
 });
 
 test("a whole lookup is at most two reads", async () => {

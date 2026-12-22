@@ -10,6 +10,10 @@ const CHANGE_IMPORTS = {
   "l.j": "self-upgrade-by-reference", // update_current_contract_executable_ref (CAP-0085, Protocol 28)
 };
 const CALL_IMPORTS = ["d._", "d.0"]; // call, try_call
+// Every module, and every function of the ledger module, up to Protocol 30. A later function could be a new way to
+// replace code, so code that uses one gets an error until it is added here. It is never called sealed.
+const KNOWN_MODULES = "ximvldbcatp";
+const KNOWN_LEDGER_FUNCTIONS = "_0123456789abcdefghij";
 const ADMIN_NAMES = /^(admin|administrator|owner|upgrader|governor|governance)$/i;
 const LEDGERS_A_DAY = 17_280; // one ledger closes about every 5 seconds
 
@@ -19,17 +23,25 @@ export class LookupError extends Error {
 }
 
 function importsOf(wasm) {
+  let imports;
   try {
     // Compiled to read its import list. It is never instantiated, so none of it runs.
-    return WebAssembly.Module.imports(new WebAssembly.Module(wasm)).map(({ module, name }) => `${module}.${name}`);
+    imports = WebAssembly.Module.imports(new WebAssembly.Module(wasm));
   } catch {
     throw new LookupError("the contract's code could not be read");
   }
+  for (const { module, name } of imports) {
+    if (!KNOWN_MODULES.includes(module) || (module === "l" && !KNOWN_LEDGER_FUNCTIONS.includes(name))) {
+      throw new LookupError(`the contract uses a host function Sealed does not know yet (${module}.${name})`);
+    }
+  }
+  return imports.map(({ module, name }) => `${module}.${name}`);
 }
 
+/** Expired is not gone: since Protocol 23 the next call restores an expired contract, for a higher fee (CAP-0066). */
 function liveness(ledger, ...liveUntil) {
   const left = Math.min(...liveUntil) - ledger;
-  return { callableNow: left >= 0, daysLeft: Math.max(0, Math.round((left / LEDGERS_A_DAY) * 10) / 10) };
+  return { expired: left < 0, daysLeft: Math.max(0, Math.round((left / LEDGERS_A_DAY) * 10) / 10) };
 }
 
 const accountKey = (id) => xdr.LedgerKey.account(new xdr.LedgerKeyAccount({ accountId: Keypair.fromPublicKey(id).xdrAccountId() }));
@@ -49,7 +61,8 @@ function adminsIn(storage) {
     .map(({ foundUnder, val }) => ({ foundUnder, address: Address.fromScVal(val).toString() }));
 }
 
-/** The fewest signatures that reach the medium threshold, which is what a contract call needs. Null: out of reach. */
+/** The fewest signatures that reach the medium threshold, which a contract call or a change of issuer
+ *  settings needs. Null: out of reach. */
 function signaturesNeeded(account) {
   const [master, , medium] = account.thresholds();
   const weights = [master, ...account.signers().map((signer) => signer.weight())].filter((w) => w > 0).sort((a, b) => b - a);
@@ -78,11 +91,19 @@ function assetIn(storage) {
   return { asset: String(code).replace(/\0+$/, ""), issuer: StrKey.encodeEd25519PublicKey(Buffer.from(issuer)) };
 }
 
+/** What the issuer can do now, and whether that is settled: fixed when marked immutable, or when nobody can sign. */
 function issuerPowers({ asset, issuer }, entries) {
-  const entry = issuer && entries.get(accountKey(issuer));
-  if (issuer && !entry) throw new LookupError("the token's issuer could not be read");
-  const flags = entry ? entry.data.account().flags() : 0;
-  return { asset, issuer, canFreeze: (flags & 2) !== 0, canClawBack: (flags & 8) !== 0, needsApproval: (flags & 1) !== 0 };
+  const account = issuer && entries.get(accountKey(issuer))?.data.account();
+  const flags = account ? account.flags() : 0;
+  return {
+    asset,
+    issuer,
+    issuerExists: issuer ? account !== undefined : null,
+    canFreeze: (flags & 2) !== 0,
+    canClawBack: (flags & 8) !== 0,
+    needsApproval: (flags & 1) !== 0,
+    powersAreFixed: issuer === null || (account !== undefined && ((flags & 4) !== 0 || signaturesNeeded(account) === null)),
+  };
 }
 
 /**
@@ -99,7 +120,7 @@ export async function inspect({ contract, network, knownCode }, read) {
     changedSinceKnown: null,
     namedAdmins: [],
     token: null,
-    live: { callableNow: false, daysLeft: 0 },
+    live: null,
     readFrom: { network, ledger: first.ledger },
   };
   const found = first.get(instanceKey);
