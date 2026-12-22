@@ -130,3 +130,21 @@ On testnet: ask about a contract and note its code ID. Upgrade the contract. Ask
 - Mainnet as the default place to look.
 - Admin and signature count included, because it answers "who can do this?"
 - `knownCode` included, because it gives agents a reason to pay more than once.
+
+## What changed while building
+
+Added on 22 December 2026, after the code. The text above is kept as it was approved.
+
+| Design | Built | Why |
+| --- | --- | --- |
+| `namedAdmin`, one | `namedAdmins`, a list, each with a `kind` | Contracts can store more than one, and an admin can be a contract or a closed account |
+| `code-by-reference` | `code-held-by-another-contract` and `self-upgrade-by-reference` | They are two cases: running another contract's code now, and being able to switch to it |
+| `live.callableNow` | `live.expired` | It was wrong. Since Protocol 23 the next call restores an expired contract (CAP-0066) |
+| Issuer powers as they are today | Also `powersAreFixed` | An issuer that cannot freeze today may be able to give itself that power tomorrow |
+| Not covered | A 502 for a ledger function Sealed does not know | A later protocol could add another way to replace code |
+| `src/sealed.mjs` | `src/inspect.mjs` and `src/explain.mjs` | The facts and the words around them are tested apart |
+| Survey: roughly 6 to 8 in 10 | 64 of 99 | The larger sample |
+
+**The providers' terms.** `mainnet.sorobanrpc.com` says it is free, needs no registration, and allows 60 requests in 10
+seconds. A lookup makes at most two. `rpc.lightsail.network` says rate limits apply to its public endpoints, without giving
+a number, and offers a paid plan. This comes from the front page of each; neither says anything about commercial use.

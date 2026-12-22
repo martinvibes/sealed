@@ -89,7 +89,7 @@ Contracts with their own code: ${own}
 Among those that can change:
   one signature is enough for a named admin: ${count(changeable, (a) => fewest(a) === 1)}
   every named admin account needs two or more: ${count(changeable, (a) => fewest(a) > 1 && fewest(a) < Infinity)}
-  only contracts or closed accounts named:   ${count(changeable, (a) => a.namedAdmins.length > 0 && fewest(a) === Infinity)}
+  only contracts or unusable accounts named: ${count(changeable, (a) => a.namedAdmins.length > 0 && fewest(a) === Infinity)}
   no admin found in the usual places:        ${count(changeable, (a) => a.namedAdmins.length === 0)}
   run or can switch to another contract's code: ${count(changeable, (a) => a.code.changeRoutes.some((route) => route !== "self-upgrade"))}
 Built-in tokens: ${ofKind("BUILT_IN_TOKEN").length}, of which ${count(ofKind("BUILT_IN_TOKEN"), (a) => a.token.canFreeze)} can be frozen
