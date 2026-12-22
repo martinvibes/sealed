@@ -34,15 +34,17 @@ export function createLedger({ sources = SOURCES, fetch = globalThis.fetch, atte
     /** Reads these keys from `network`. `deadline` is an optional AbortSignal: the caller's limit for all its reads. */
     async read(network, keys, deadline) {
       const encoded = keys.map((key) => key.toXDR("base64"));
+      const reasons = [];
       for (const url of sources[network]) {
         const attempt = AbortSignal.timeout(attemptMs);
         try {
           return await ask(url, encoded, fetch, deadline ? AbortSignal.any([deadline, attempt]) : attempt);
-        } catch {
+        } catch (error) {
+          reasons.push(`${new URL(url).host}: ${error.message}`);
           if (deadline?.aborted) break;
         }
       }
-      throw new LookupError(`Stellar ${network} could not be read just now`);
+      throw new LookupError(`Stellar ${network} could not be read just now`, { cause: reasons.join("; ") });
     },
   };
 }

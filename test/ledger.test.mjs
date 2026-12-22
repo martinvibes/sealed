@@ -91,3 +91,10 @@ test("once the caller's time is up, no other server is tried", async () => {
   await assert.rejects(ledger.read("mainnet", [KEY], AbortSignal.timeout(30)), { name: "LookupError" });
   assert.deepEqual(asked, ["https://first.example"]);
 });
+
+test("the error keeps why each server failed, for the logs, and out of the message the buyer sees", async () => {
+  const { fetch } = network({ "https://first.example": () => new Response("busy", { status: 503 }), "https://backup.example": silent });
+  const error = await createLedger({ sources: SOURCES, fetch, attemptMs: 30 }).read("mainnet", [KEY]).catch((e) => e);
+  assert.equal(error.message, "Stellar mainnet could not be read just now");
+  assert.match(error.cause, /^first\.example: HTTP 503; backup\.example: .*timeout/i);
+});
