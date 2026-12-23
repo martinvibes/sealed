@@ -182,3 +182,9 @@ npx -y @wasit-dev/cli@0.8.0 run --env testnet-deployed
 - `server.mjs` had already asked the same question before it started listening. It now hands that answer to the middleware,
   so nothing is left open. A new test starts the real server with a facilitator that answers only once: it failed before
   the change and passes after it.
+
+### 22:45, "1%" looked like "1X" on the page
+
+- While filming the live page for the demo video we saw that the big "1%" in the swap demo reads as "1X": the dot font
+  draws its percent sign with so few squares that it looks like an X.
+- That one sign now comes from the headline font, at the same height as the numbers.
