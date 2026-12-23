@@ -188,3 +188,10 @@ npx -y @wasit-dev/cli@0.8.0 run --env testnet-deployed
 - While filming the live page for the demo video we saw that the big "1%" in the swap demo reads as "1X": the dot font
   draws its percent sign with so few squares that it looks like an X.
 - That one sign now comes from the headline font, at the same height as the numbers.
+
+### 23:05, the demo video
+
+- [An 81 second film](https://sealed-stellar.vercel.app/demo.mp4) of the problem, the live page and one real testnet payment.
+  The page was recorded running, with a real mainnet lookup and
+  [the payment on the receipt](https://stellar.expert/explorer/testnet/tx/4b9949d8e2bd8edc16ea0cecf6dcc1750a1a70db9c25a6d40d9ecec812d9f339). Only the waiting was cut.
+- The voice is synthetic, and the subtitles are on the picture.
