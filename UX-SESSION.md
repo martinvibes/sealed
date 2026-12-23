@@ -67,7 +67,8 @@ npx -y @wasit-dev/cli@0.8.0 run --start
 ```
 
 - **The payer** is a new testnet account made only for this. A one-off script held its key in memory, gave it to Wasit as
-  `STELLAR_PRIVATE_KEY`, and stored it as the repository secret `WASIT_TESTNET_PAYER`. It was never printed or saved.
+  `STELLAR_PRIVATE_KEY`, and stored it as the repository secret `WASIT_TESTNET_PAYER`. It was never printed or written
+  to a file.
 - **No faucet page was needed.** Friendbot gave test XLM, and 20 test USDC were bought with it on the testnet exchange.
 - **X402-01 to X402-11 all pass, none skipped,** on the first try. `Result: 1 graded (exit 0)`.
 - X402-06 paid $0.01 in test USDC and got the answer:
@@ -87,3 +88,9 @@ npx -y @wasit-dev/cli@0.8.0 run --read-only --env mainnet
   This is not the real run: that needs our own mainnet address.
 - **The key page did not ask for a login.** The starter says "GitHub login" for the OpenZeppelin mainnet key. A plain
   request to `https://channels.openzeppelin.com/gen` returned one as JSON (`{"apiKey": ...}`).
+
+### 07:50, the pull request
+
+- [Pull request 1](https://github.com/martinvibes/sealed/pull/1) moves the whole build to `main`. Wasit's free testnet
+  checks ran on it by themselves and passed in 41 seconds:
+  [the run](https://github.com/martinvibes/sealed/actions/runs/51279502696).
