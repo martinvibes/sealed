@@ -108,8 +108,8 @@ happened, is in [UX-SESSION.md](UX-SESSION.md).
 | Mainnet, free checks, from the terminal | X402-01 to X402-05 pass. Nothing was paid |
 | Mainnet, free checks, on a push to `main` | X402-01 to X402-05 pass ([the run](https://github.com/martinvibes/sealed/actions/runs/51284373452)) |
 
-No payment has been made on mainnet. The mainnet receiving account still needs XLM and a USDC trustline before it can
-take one.
+No USDC payment has been made on mainnet yet. The receiving account is ready for one: it has XLM and
+[a USDC trustline](https://stellar.expert/explorer/public/tx/0a8c687891cb1296f91240c3387410a441cf30d1edf89554caffb1f00ad43919).
 
 ```sh
 # A. Free checks on testnet (X402-01 to X402-05)
