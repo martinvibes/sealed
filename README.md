@@ -87,6 +87,15 @@ The seller holds no Stellar secret key. The facilitator settles each payment and
 [Wasit](https://github.com/wasit-labs/wasit) checks that a paid API keeps its side of the deal. What was run, and what
 happened, is in [UX-SESSION.md](UX-SESSION.md).
 
+| Run, 23 December 2026 | Result |
+| --- | --- |
+| Testnet, all 11 checks, from the terminal | X402-01 to X402-11 pass ([its payment](https://stellar.expert/explorer/testnet/tx/8f846ceeeeeaae67b6bf0dc579d4dde8af9f8ed0457d2589bd1b8401c94a0393)) |
+| Testnet, all 11 checks, on a push to `main` | X402-01 to X402-11 pass ([the run](https://github.com/martinvibes/sealed/actions/runs/51279993968)) |
+| Mainnet, free checks, from the terminal | X402-01 to X402-05 pass. Nothing was paid |
+
+No payment has been made on mainnet. The mainnet receiving account still needs XLM and a USDC trustline before it can
+take one.
+
 ```sh
 # A. Free checks on testnet (X402-01 to X402-05)
 npx -y @wasit-dev/cli@0.8.0 run --read-only --start
