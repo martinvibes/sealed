@@ -145,6 +145,7 @@ async function check(contract, network) {
     $("limits").replaceChildren(...answer.limits.map((limit) => make("li", limit)));
     $("json").textContent = JSON.stringify(answer, null, 2);
     $("result").hidden = false;
+    if ($("headline").getBoundingClientRect().top < 68) $("headline").scrollIntoView({ block: "start" });
     drawCode(answer, code, functions);
     setTicker(functions);
     current = contract;
