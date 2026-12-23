@@ -172,3 +172,13 @@ npx -y @wasit-dev/cli@0.8.0 run --env testnet-deployed
 - X402-01 to X402-11 pass, `Result: 1 graded (exit 0)`, with a payer made in memory for this run.
   [Its payment](https://stellar.expert/explorer/testnet/tx/6bf44d92403349f809ac94f4237c1cd8c29fc5653b9601d28eb334d8a6410682).
 - Pointing Wasit at the live site took one new environment in `wasit.config.json`, with the same pinned address.
+
+### 09:27, the live site answered 502 once, and why
+
+- Right after a new version went live, one request for the price got a 502 instead of a 402. Twelve more in a row were fine.
+- The server log had the reason: `Facilitator supported request timed out after 90000ms`. The x402 middleware asks the
+  facilitator what it supports as soon as it is created, in the background. Vercel pauses a server between requests, so
+  that question was cut off, and its deadline had passed when the next buyer woke the server up.
+- `server.mjs` had already asked the same question before it started listening. It now hands that answer to the middleware,
+  so nothing is left open. A new test starts the real server with a facilitator that answers only once: it failed before
+  the change and passes after it.

@@ -2,10 +2,13 @@
 // It runs a copy of server.mjs in a temporary folder with a config of its own, so your wasit.config.json is not used.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
+import { once } from "node:events";
 import fs from "node:fs";
+import net from "node:net";
 import os from "node:os";
 import path from "node:path";
+import { Keypair } from "@stellar/stellar-sdk";
 import { PLACEHOLDER_PAY_TO } from "../src/settings.mjs";
 
 const root = path.resolve(import.meta.dirname, "..");
@@ -68,5 +71,53 @@ test("a config that is not JSON is refused", () => {
     assert.match(run.stderr, /not valid JSON/);
   } finally {
     fs.writeFileSync(config, saved);
+  }
+});
+
+// A host such as Vercel pauses the server between requests. A question to the facilitator left open at that moment has
+// timed out by the time the server wakes up, and the next buyer got a 502. So the server asks once, before it listens.
+test("the facilitator is asked what it supports once, and a later failure cannot stop a price being quoted", async () => {
+  const config = path.join(folder, "wasit.config.json");
+  const saved = fs.readFileSync(config, "utf8");
+  fs.writeFileSync(config, saved.replaceAll(PLACEHOLDER_PAY_TO, Keypair.random().publicKey()));
+  // Loaded before server.mjs: a facilitator that answers the first question and fails every one after it.
+  fs.writeFileSync(
+    path.join(folder, "facilitator.mjs"),
+    `const kinds = [{ x402Version: 2, scheme: "exact", network: "stellar:testnet", extra: { areFeesSponsored: true } }];
+    let asked = 0;
+    globalThis.fetch = async (url) => {
+      console.log("asked " + url);
+      if (++asked > 1) throw new Error("the facilitator was asked again");
+      return Response.json({ kinds, extensions: [], signers: {} });
+    };`,
+  );
+  const socket = net.createServer().listen(0, "127.0.0.1");
+  await once(socket, "listening");
+  const { port } = socket.address();
+  socket.close();
+  await once(socket, "close");
+
+  const server = spawn(process.execPath, ["--import", "./facilitator.mjs", "server.mjs"], {
+    cwd: folder,
+    env: { PATH: process.env.PATH, HOME: process.env.HOME, SystemRoot: process.env.SystemRoot, PORT: String(port) },
+  });
+  let printed = "";
+  const ready = new Promise((resolve, reject) => {
+    for (const stream of [server.stdout, server.stderr]) {
+      stream.on("data", (chunk) => {
+        printed += chunk;
+        if (printed.includes("seller ready")) resolve();
+      });
+    }
+    server.on("exit", () => reject(new Error(`the server stopped: ${printed}`)));
+  });
+  try {
+    await ready;
+    const answer = await fetch(`http://127.0.0.1:${port}/check`, { method: "POST" });
+    assert.equal(answer.status, 402, printed);
+    assert.equal(printed.match(/asked /g).length, 1, printed);
+  } finally {
+    fs.writeFileSync(config, saved);
+    server.kill();
   }
 });

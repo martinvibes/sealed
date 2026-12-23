@@ -67,9 +67,13 @@ const app = express();
 app.disable("x-powered-by");
 // Vercel receives the https request and passes it on. This lets a 402 name the https address the buyer really used.
 if (process.env.VERCEL) app.set("trust proxy", 1);
-// The web page and its docs. On Vercel, its own network serves public/ and this line does nothing.
+// The web page and its docs. On Vercel, its own network serves the files in public/, and this line answers only "/".
 app.use(express.static(fileURLToPath(new URL("./public", import.meta.url))));
-app.use(createRoutes({ facilitatorClient: patient(facilitatorClient), network, payTo }));
+// The payment middleware asks what the facilitator supports again, in the background, as soon as it is created. A host
+// that pauses the server between requests can cut that question off, and the next buyer got a 502. So it is given the
+// answer from above.
+const answered = { ...patient(facilitatorClient), getSupported: async () => supported };
+app.use(createRoutes({ facilitatorClient: answered, network, payTo }));
 app.listen(listen.port, listen.host, () => {
   console.log(
     `seller ready on http://${listen.host}:${listen.port}${ROUTE} (POST, ${PRICE}, ${network}, ` +
