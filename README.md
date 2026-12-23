@@ -12,6 +12,8 @@ An agent that checked a contract last week cannot tell from the address that it 
 **Try it: [sealed-stellar.vercel.app](https://sealed-stellar.vercel.app)**, with [docs](https://sealed-stellar.vercel.app/docs/).
 Look a contract up for free, or let the page open a throwaway wallet and pay the API $0.01 in test money.
 
+**See it in 81 seconds: [the demo video](https://sealed-stellar.vercel.app/demo.mp4)**, with sound and subtitles.
+
 [![The page: a contract's code drawn as a seal, with the bytes that let it change standing open](public/card.png)](https://sealed-stellar.vercel.app)
 
 ## Watch it happen
@@ -213,3 +215,5 @@ A sample finds busy contracts more easily than quiet ones, so this describes con
 
 Built from [wasit-starter](https://github.com/wasit-labs/wasit-starter) for the Wasit "Workshop and Build a Mini Agent"
 hackathon, December 2026, with Claude Code. MIT license.
+
+The demo video uses a synthetic voice (Kokoro), "Opalescent" by Eugenio Mininni from Mixkit, and sounds from Pixabay.
