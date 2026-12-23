@@ -89,8 +89,9 @@ export async function pay(wallet, request, onStep, url = "/check") {
 
   const second = await ask(client.encodePaymentSignatureHeader(payment));
   const answer = await second.json().catch(() => ({}));
+  const receipt = second.headers.has("payment-response") ? client.getPaymentSettleResponse((name) => second.headers.get(name)) : undefined;
+  if (receipt?.errorReason) throw new Error("Stellar did not take the payment, so there is no answer. Try again in a minute");
   if (!second.ok) throw new Error(answer.error ?? `the API refused the payment (${second.status})`);
-  const receipt = client.getPaymentSettleResponse((name) => second.headers.get(name));
   onStep("paid", { status: second.status, transaction: receipt.transaction });
   return { answer, receipt };
 }
