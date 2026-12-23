@@ -135,3 +135,10 @@ npx -y @wasit-dev/cli@0.8.0 run --read-only --env mainnet
 - Deployed on testnet, then swapped twice with a one-off script. Sealed said `CHANGEABLE`, then `CHANGEABLE` with
   `changedSinceKnown: true` when the fee became 90%, then `SEALED`. The three transactions are linked in the README.
 - These were free lookups through the same code the API sells, not paid calls.
+
+### 08:38 to 08:41, the mainnet account can take payments
+
+- Martin sent 2 XLM to the receiving address, which created the account.
+- A one-off script then added the USDC trustline. Martin approved the use of the key in a macOS prompt.
+  [The transaction](https://stellar.expert/explorer/public/tx/0a8c687891cb1296f91240c3387410a441cf30d1edf89554caffb1f00ad43919)
+  cost 0.00001 XLM. No USDC was sent.
