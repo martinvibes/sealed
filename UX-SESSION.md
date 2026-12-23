@@ -118,3 +118,20 @@ npx -y @wasit-dev/cli@0.8.0 run --read-only --env mainnet
 - The account is not funded yet and has no USDC trustline, so it cannot take a real payment. The free checks do not look
   at that, and passed.
 - The OpenZeppelin key used here is now the repository secret `OZ_MAINNET_API_KEY`, so GitHub can run the same checks.
+
+### 08:15 to 08:18, both networks in GitHub Actions
+
+- [Pull request 2](https://github.com/martinvibes/sealed/pull/2) put the mainnet address on `main`. In
+  [the run that followed](https://github.com/martinvibes/sealed/actions/runs/51284373452), all 11 checks pass on testnet
+  ([its payment](https://stellar.expert/explorer/testnet/tx/98b8dcc233e15eaf07ee90cf5ae428f470e7ee827c455cc8c2400147c079b4c6)) and the 5 free checks pass on
+  mainnet. The mainnet job took 30 seconds.
+
+### 08:20, a contract that swaps its own code
+
+- We wanted to see the problem Sealed is about, not only describe it. `demo/` is a small contract built three ways: a 1%
+  fee, a 90% fee, and the 1% fee with no upgrade function.
+- **Two builds failed first.** `soroban-sdk` 25.1.1 pulled in a newer macros package that it does not fit. 30.1.0 refuses
+  to build without `stellar-cli` 30, and this Mac has 27. Version 25.3.1 worked.
+- Deployed on testnet, then swapped twice with a one-off script. Sealed said `CHANGEABLE`, then `CHANGEABLE` with
+  `changedSinceKnown: true` when the fee became 90%, then `SEALED`. The three transactions are linked in the README.
+- These were free lookups through the same code the API sells, not paid calls.
