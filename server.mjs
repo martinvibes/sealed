@@ -5,6 +5,7 @@
 // The facilitator is OpenZeppelin's Built on Stellar facilitator when OZ_API_KEY is set; it pays the network fee,
 // so this server holds no Stellar secret key. On testnet without a key, the public x402.org facilitator is used.
 import fs from "node:fs";
+import { fileURLToPath } from "node:url";
 import express from "express";
 import { HTTPFacilitatorClient } from "@x402/core/server";
 import { LIFETIME_SECONDS, PRICE, ROUTE, createRoutes } from "./src/routes.mjs";
@@ -63,6 +64,8 @@ console.log(
 
 const app = express();
 app.disable("x-powered-by");
+// The web page and its docs. On Vercel, its own network serves public/ and this line does nothing.
+app.use(express.static(fileURLToPath(new URL("./public", import.meta.url))));
 app.use(createRoutes({ facilitatorClient, network, payTo }));
 app.listen(listen.port, listen.host, () => {
   console.log(
