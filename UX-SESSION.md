@@ -183,13 +183,13 @@ npx -y @wasit-dev/cli@0.8.0 run --env testnet-deployed
   so nothing is left open. A new test starts the real server with a facilitator that answers only once: it failed before
   the change and passes after it.
 
-### 22:45, "1%" looked like "1X" on the page
+### 21:45, "1%" looked like "1X" on the page
 
 - While filming the live page for the demo video we saw that the big "1%" in the swap demo reads as "1X": the dot font
   draws its percent sign with so few squares that it looks like an X.
 - That one sign now comes from the headline font, at the same height as the numbers.
 
-### 23:05, the demo video
+### 22:05, the demo video
 
 - [An 81 second film](https://sealed-stellar.vercel.app/demo.mp4) of the problem, the live page and one real testnet payment.
   The page was recorded running, with a real mainnet lookup and
