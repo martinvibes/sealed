@@ -1,7 +1,7 @@
 # UX session: building Sealed and checking it with Wasit
 
 A running log, written as the work happens. Times are UTC. No key appears here.
-The commands up to "Martin's runs" were run by Claude Code, working with Martin.
+The commands were run by Claude Code, working with Martin. Where Martin ran something, the entry says so.
 
 ## 22 December 2026
 
@@ -48,3 +48,42 @@ npx -y @wasit-dev/cli@0.8.0 run --read-only --start
 - **The first `npx` run was slow.** It took 2 minutes 45 seconds here, most of it npm downloading packages on a slow
   connection (`@stellar/stellar-sdk` alone took 73 seconds, by npm's own log). Dozens of lines of npm `ERESOLVE` peer
   dependency warnings came before Wasit's first line. They were harmless, but they look like an error.
+
+## 23 December 2026
+
+### 07:43, run A: the free checks on testnet
+
+```sh
+npx -y @wasit-dev/cli@0.8.0 run --read-only --start
+```
+
+- `payTo` is now our own testnet account, `GAPI4FDL6HV5YP3NNIYAEFVI4R5QZNVNMHYGTHEF4TBPFWAVRWZSLFYH`, with the USDC trustline.
+- X402-01 to X402-05 pass, `Result: 1 graded (exit 0)`. With the packages already downloaded it took 6 seconds.
+
+### 07:44 to 07:46, run B: all 11 checks on testnet
+
+```sh
+npx -y @wasit-dev/cli@0.8.0 run --start
+```
+
+- **The payer** is a new testnet account made only for this. A one-off script held its key in memory, gave it to Wasit as
+  `STELLAR_PRIVATE_KEY`, and stored it as the repository secret `WASIT_TESTNET_PAYER`. It was never printed or saved.
+- **No faucet page was needed.** Friendbot gave test XLM, and 20 test USDC were bought with it on the testnet exchange.
+- **X402-01 to X402-11 all pass, none skipped,** on the first try. `Result: 1 graded (exit 0)`.
+- X402-06 paid $0.01 in test USDC and got the answer:
+  [the payment on testnet](https://stellar.expert/explorer/testnet/tx/8f846ceeeeeaae67b6bf0dc579d4dde8af9f8ed0457d2589bd1b8401c94a0393).
+- X402-11 sent a paid request with an account address in place of a contract. Sealed refused it with a 400 and nothing was
+  taken. Wasit waited for the signed payment to expire before it said so, and printed that it was waiting.
+- Afterwards the payer held 19.99 USDC and the receiver 0.01: one payment, and nothing for the refused requests.
+
+### 07:47, a rehearsal of run C: the free checks on mainnet
+
+```sh
+X402_NETWORK=stellar:pubnet npm start
+npx -y @wasit-dev/cli@0.8.0 run --read-only --env mainnet
+```
+
+- Run in a scratch copy with a public mainnet address as `payTo`. X402-01 to X402-05 pass, and nothing is paid or signed.
+  This is not the real run: that needs our own mainnet address.
+- **The key page did not ask for a login.** The starter says "GitHub login" for the OpenZeppelin mainnet key. A plain
+  request to `https://channels.openzeppelin.com/gen` returned one as JSON (`{"apiKey": ...}`).
