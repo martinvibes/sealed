@@ -4,7 +4,7 @@ import { Seal } from "/seal.js";
 const $ = (id) => document.getElementById(id);
 const make = (tag, text, props = {}) => Object.assign(document.createElement(tag), { textContent: text ?? "" }, props);
 const short = (address) => `${address.slice(0, 4)}…${address.slice(-4)}`;
-const txUrl = (hash, network = "testnet") => `https://stellar.expert/explorer/${network}/tx/${hash}`;
+const txUrl = (hash) => `https://stellar.expert/explorer/testnet/tx/${hash}`;
 
 // Everything that talks to Stellar is one big file, so it is fetched only when somebody needs it.
 let chain;
@@ -193,15 +193,15 @@ $("pause").addEventListener("click", () => {
 /* One address, three programs */
 const stops = {
   fair: {
-    fee: "1%", verdict: "CHANGEABLE", tx: "c384f23de87972bcfea3ba9f50f3d00a10058cf0177ab2d7865f6682eec414d7",
+    fee: "1%", verdict: "CHANGEABLE", tx: "https://stellar.expert/explorer/testnet/tx/c384f23de87972bcfea3ba9f50f3d00a10058cf0177ab2d7865f6682eec414d7",
     text: "A payment contract that keeps 1%. The lime bytes are how it can replace itself, and one admin with one signature is enough to do it.",
   },
   greedy: {
-    fee: "90%", verdict: "CHANGEABLE, and it has changed", tx: "c6d9e9bdad85fe14563572ae995ffb0a8936e519a92315e0ae8f32dd1b1c5069",
+    fee: "90%", verdict: "CHANGEABLE, and it has changed", tx: "https://stellar.expert/explorer/testnet/tx/c6d9e9bdad85fe14563572ae995ffb0a8936e519a92315e0ae8f32dd1b1c5069",
     text: "The admin swapped the code. Four bytes of the old program are different, circled here, and it now keeps 90%. The address is the same.",
   },
   locked: {
-    fee: "1%", verdict: "SEALED", tx: "2c4ea8f534f76b7d316b1a4588ea47891154a8e0d62a9b8f7d77dffd0d051469",
+    fee: "1%", verdict: "SEALED", tx: "https://stellar.expert/explorer/testnet/tx/2c4ea8f534f76b7d316b1a4588ea47891154a8e0d62a9b8f7d77dffd0d051469",
     text: "Swapped once more, to code that keeps 1% and has no upgrade function. The door is gone, so not even the admin can change it now.",
   },
 };
@@ -211,7 +211,7 @@ async function stopAt(name) {
   $("fee").textContent = stop.fee;
   $("stop-text").textContent = stop.text;
   $("stop-verdict").textContent = stop.verdict;
-  $("stop-tx").href = txUrl(stop.tx);
+  $("stop-tx").href = stop.tx;
   const build = (await builds)[name];
   stage.show({
     ...build,
