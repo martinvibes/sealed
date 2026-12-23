@@ -89,8 +89,32 @@ npx -y @wasit-dev/cli@0.8.0 run --read-only --env mainnet
 - **The key page did not ask for a login.** The starter says "GitHub login" for the OpenZeppelin mainnet key. A plain
   request to `https://channels.openzeppelin.com/gen` returned one as JSON (`{"apiKey": ...}`).
 
-### 07:50, the pull request
+### 07:47, the pull request
 
 - [Pull request 1](https://github.com/martinvibes/sealed/pull/1) moves the whole build to `main`. Wasit's free testnet
   checks ran on it by themselves and passed in 41 seconds:
   [the run](https://github.com/martinvibes/sealed/actions/runs/51279502696).
+
+### 07:50 to 07:53, all 11 checks in GitHub Actions
+
+- Merging the pull request started the full run on `main`. X402-01 to X402-11 pass, none skipped, in 3 minutes:
+  [the run](https://github.com/martinvibes/sealed/actions/runs/51279993968) and
+  [its payment on testnet](https://stellar.expert/explorer/testnet/tx/c76e41cc72519209099f7bc793e3ecfe750da6706a9b3a6d440600181aac577c).
+- The mainnet job said clearly that it did not run, because `OZ_MAINNET_API_KEY` is not set yet. It still shows a green
+  tick, so read its message and not only the tick.
+
+### 08:13, run C: the free checks on mainnet
+
+```sh
+X402_NETWORK=stellar:pubnet npm start
+npx -y @wasit-dev/cli@0.8.0 run --read-only --env mainnet
+```
+
+- **The address:** Martin asked Claude Code to make the mainnet receiving wallet. Its key went from memory into the
+  Keychain on Martin's Mac, and only the public address was shown:
+  `GBV67KAOCRJG573VQFUWPXX6AUPHUZS7M4YINATCO6HYWOMVKUJFRHDC`.
+- X402-01 to X402-05 pass, `Result: 1 graded (exit 0)`. Starting the seller and running the checks took under 10 seconds.
+- X402-06 to X402-11 are skipped in this tier, as Wasit says: they need a payment. Nothing was paid or signed.
+- The account is not funded yet and has no USDC trustline, so it cannot take a real payment. The free checks do not look
+  at that, and passed.
+- The OpenZeppelin key used here is now the repository secret `OZ_MAINNET_API_KEY`, so GitHub can run the same checks.
