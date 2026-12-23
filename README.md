@@ -9,6 +9,20 @@ On Stellar, a contract can replace its own code and keep its address. In a surve
 **64 of 99 could do it**, and in 20 of those the named admin needs only one signature ([the survey](#the-survey)).
 An agent that checked a contract last week cannot tell from the address that it is a different program today.
 
+## Watch it happen
+
+One contract on testnet, `CBATY6JBO4JX27E22UCD466BFZXMQGNASTB4UJVTOAZWBTCDUMBUYXVU`, changed twice on 23 December 2026.
+The address never moved. Each time, Sealed was given the code id from the answer before.
+
+| Step | Fee it takes | Sealed says |
+| --- | --- | --- |
+| [Deployed](https://stellar.expert/explorer/testnet/tx/c384f23de87972bcfea3ba9f50f3d00a10058cf0177ab2d7865f6682eec414d7) | 1% | `CHANGEABLE`, by one admin with one signature |
+| [Code swapped](https://stellar.expert/explorer/testnet/tx/c6d9e9bdad85fe14563572ae995ffb0a8936e519a92315e0ae8f32dd1b1c5069) | **90%** | `CHANGEABLE`, and `changedSinceKnown: true` |
+| [Swapped again, to code with no upgrade function](https://stellar.expert/explorer/testnet/tx/2c4ea8f534f76b7d316b1a4588ea47891154a8e0d62a9b8f7d77dffd0d051469) | 1% | `SEALED`, and `changedSinceKnown: true` |
+
+The contract is in [`demo/`](demo/src/lib.rs). It was made for this and holds nothing. Ask about it yourself, for free:
+`node scripts/look.mjs CBATY6JBO4JX27E22UCD466BFZXMQGNASTB4UJVTOAZWBTCDUMBUYXVU testnet`
+
 ## Ask
 
 `POST /check`, $0.01 a call.
@@ -92,6 +106,7 @@ happened, is in [UX-SESSION.md](UX-SESSION.md).
 | Testnet, all 11 checks, from the terminal | X402-01 to X402-11 pass ([its payment](https://stellar.expert/explorer/testnet/tx/8f846ceeeeeaae67b6bf0dc579d4dde8af9f8ed0457d2589bd1b8401c94a0393)) |
 | Testnet, all 11 checks, on a push to `main` | X402-01 to X402-11 pass ([the run](https://github.com/martinvibes/sealed/actions/runs/51279993968)) |
 | Mainnet, free checks, from the terminal | X402-01 to X402-05 pass. Nothing was paid |
+| Mainnet, free checks, on a push to `main` | X402-01 to X402-05 pass ([the run](https://github.com/martinvibes/sealed/actions/runs/51284373452)) |
 
 No payment has been made on mainnet. The mainnet receiving account still needs XLM and a USDC trustline before it can
 take one.
@@ -167,6 +182,7 @@ A sample finds busy contracts more easily than quiet ones, so this describes con
 | `src/ledger.mjs` | Reads the public RPC servers, with a time limit and a backup |
 | `server.mjs`, `src/settings.mjs` | Start the seller, choose the network and facilitator (from the starter) |
 | `scripts/look.mjs`, `scripts/survey.mjs` | A free lookup, and the survey |
+| `demo/` | The testnet contract that swaps its own code. Nothing in the API uses it |
 | `test/` | Offline tests, against a ledger in memory and a stand-in facilitator |
 | [`docs/design.md`](docs/design.md) | The design, written before the code, and what changed since |
 
