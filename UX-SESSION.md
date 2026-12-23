@@ -89,8 +89,16 @@ npx -y @wasit-dev/cli@0.8.0 run --read-only --env mainnet
 - **The key page did not ask for a login.** The starter says "GitHub login" for the OpenZeppelin mainnet key. A plain
   request to `https://channels.openzeppelin.com/gen` returned one as JSON (`{"apiKey": ...}`).
 
-### 07:50, the pull request
+### 07:47, the pull request
 
 - [Pull request 1](https://github.com/martinvibes/sealed/pull/1) moves the whole build to `main`. Wasit's free testnet
   checks ran on it by themselves and passed in 41 seconds:
   [the run](https://github.com/martinvibes/sealed/actions/runs/51279502696).
+
+### 07:50 to 07:53, all 11 checks in GitHub Actions
+
+- Merging the pull request started the full run on `main`. X402-01 to X402-11 pass, none skipped, in 3 minutes:
+  [the run](https://github.com/martinvibes/sealed/actions/runs/51279993968) and
+  [its payment on testnet](https://stellar.expert/explorer/testnet/tx/c76e41cc72519209099f7bc793e3ecfe750da6706a9b3a6d440600181aac577c).
+- The mainnet job said clearly that it did not run, because `OZ_MAINNET_API_KEY` is not set yet. It still shows a green
+  tick, so read its message and not only the tick.
