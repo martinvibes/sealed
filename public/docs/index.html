@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sealed docs</title>
+<meta name="description" content="How to ask Sealed whether a Stellar contract's code can still change: the request, the answer, the price, and what is never charged.">
+<meta name="theme-color" content="#0537e7">
+<link rel="icon" href="/mark.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/host-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/site.css">
+<script type="module" src="/docs/docs.js"></script>
+</head>
+<body class="docs">
+<a class="skip" href="#main">Skip to the docs</a>
+<header class="top"><div class="nav wrap">
+  <a class="logo" href="/"><img src="/mark.svg" alt="" width="34" height="34">Sealed</a>
+  <nav aria-label="Main">
+    <a class="wide" href="/#swap">See it happen</a>
+    <a class="wide" href="/#pay">Pay like an agent</a>
+    <a class="wide" href="/#survey">Survey</a>
+    <a href="/docs/" aria-current="page">Docs</a>
+  </nav>
+  <a class="button small" href="https://github.com/martinvibes/sealed">GitHub</a>
+</div></header>
+
+<div class="wrap sheet">
+<nav class="contents" aria-label="On this page">
+  <ul>
+    <li><a href="#price">Ask for the price</a></li>
+    <li><a href="#paying">Pay and get the answer</a></li>
+    <li><a href="#request">The request</a></li>
+    <li><a href="#answer">The answer</a></li>
+    <li><a href="#verdicts">The four verdicts</a></li>
+    <li><a href="#free">What is never charged</a></li>
+    <li><a href="#watch">Watch a contract</a></li>
+    <li><a href="#how">How it decides</a></li>
+    <li><a href="#not-proven">What it does not prove</a></li>
+    <li><a href="#own">Run your own</a></li>
+  </ul>
+</nav>
+
+<main id="main">
+<h1><span>Can this code</span> <span class="lime">still change?</span></h1>
+<p class="lead">Sealed answers that for one Stellar contract at a time. There is no account and no API key: your program pays $0.01 in USDC for each answer, over <a href="https://www.x402.org">x402</a>.</p>
+
+<div class="endpoint"><code>POST https://sealed-stellar.vercel.app/check</code><button type="button" class="link" data-copy="https://sealed-stellar.vercel.app/check">Copy</button></div>
+<p>This address takes <b class="lime">test money only</b>: USDC on Stellar's testnet. The contracts it looks up are real, on mainnet, unless you ask for testnet.</p>
+
+<section id="price">
+<h2>Ask for the price</h2>
+<p>Send the question without paying. You get status 402 and the price, and nothing is charged.</p>
+<pre tabindex="0"><code>curl -i -X POST https://sealed-stellar.vercel.app/check \
+  -H 'content-type: application/json' \
+  -d '{"contract":"CAFJZQWSED6YAWZU3GWRTOCNPPCGBN32L7QV43XX5LZLFTK6JLN34DLN"}'</code></pre>
+<p>The price is in the <code>PAYMENT-REQUIRED</code> header, in base64. Decoded, the part that matters is:</p>
+<pre tabindex="0"><code>{
+  "scheme": "exact",
+  "network": "stellar:testnet",
+  "amount": "100000",
+  "asset": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
+  "payTo": "GAPI4FDL6HV5YP3NNIYAEFVI4R5QZNVNMHYGTHEF4TBPFWAVRWZSLFYH",
+  "maxTimeoutSeconds": 60
+}</code></pre>
+<p>USDC has seven decimals on Stellar, so 100000 is $0.01.</p>
+</section>
+
+<section id="paying">
+<h2>Pay and get the answer</h2>
+<p>Sign the price you were given, then send the same question again with the signed payment. The x402 packages do the signing. This is a whole agent, for Node 22 or later:</p>
+<pre tabindex="0"><code id="agent">import { x402Client, x402HTTPClient } from "@x402/core/client";
+import { createEd25519Signer } from "@x402/stellar";
+import { ExactStellarScheme } from "@x402/stellar/exact/client";
+
+const url = "https://sealed-stellar.vercel.app/check";
+const body = JSON.stringify({ contract: process.argv[2] });
+const ask = (headers) =&gt; fetch(url, { method: "POST", headers: { "content-type": "application/json", ...headers }, body });
+
+const signer = createEd25519Signer(process.env.STELLAR_PRIVATE_KEY, "stellar:testnet");
+const client = new x402HTTPClient(new x402Client().register("stellar:testnet", new ExactStellarScheme(signer)));
+
+const price = await ask(); // 402: the price, and where to pay
+const payment = await client.createPaymentPayload(client.getPaymentRequiredResponse((name) =&gt; price.headers.get(name)));
+const paid = await ask(client.encodePaymentSignatureHeader(payment)); // the same request, with the signed payment
+
+console.log(paid.status, await paid.json());</code></pre>
+<p>Install <code>@x402/core</code> and <code>@x402/stellar</code>, version 2.31.0. The wallet needs a USDC trustline and a little test USDC, but no XLM for the fee: the facilitator pays it. <a href="https://lab.stellar.org">Stellar Lab</a> makes and funds a testnet account.</p>
+<p class="tip">A Stellar key works on every network. Make a new one for testnet, and never use a key that holds real money.</p>
+<p>To see the same steps without writing code, <a href="/#pay">let your browser pay</a>.</p>
+</section>
+
+<section id="request">
+<h2>The request</h2>
+<p>A JSON object with one required field.</p>
+<dl class="fields">
+  <div><dt><code>contract</code> required</dt><dd>The contract address. It starts with <code>C</code>.</dd></div>
+  <div><dt><code>network</code></dt><dd>Where to look the contract up: <code>mainnet</code>, the default, or <code>testnet</code>. This is separate from the network you pay on.</dd></div>
+  <div><dt><code>knownCode</code></dt><dd>The <code>code.id</code> from an earlier answer. Sealed then says whether the code has changed since.</dd></div>
+</dl>
+</section>
+
+<section id="answer">
+<h2>The answer</h2>
+<p>A real one, from mainnet on 22 December 2026. The code id is shortened here.</p>
+<pre tabindex="0"><code>{
+  "contract": "CAFJZQWSED6YAWZU3GWRTOCNPPCGBN32L7QV43XX5LZLFTK6JLN34DLN",
+  "verdict": "CHANGEABLE",
+  "summary": "This contract can replace its own code. It names no admin in the usual places, so who can do this is not known.",
+  "code": { "id": "25fc3060…d1a81439", "changeRoutes": ["self-upgrade"], "callsOtherContracts": true },
+  "changedSinceKnown": null,
+  "namedAdmins": [],
+  "token": null,
+  "live": { "expired": false, "daysLeft": 55.8 },
+  "readFrom": { "network": "mainnet", "ledger": 66136154 },
+  "limits": [
+    "Sealed reads what the code is able to do. It does not say the code is safe or correct.",
+    "The conditions on an upgrade, such as a vote or a waiting period, were not checked.",
+    "The contracts it calls were not checked."
+  ]
+}</code></pre>
+<dl class="fields">
+  <div><dt><code>verdict</code></dt><dd>One of <a href="#verdicts">four words</a>. This is the field to act on.</dd></div>
+  <div><dt><code>summary</code></dt><dd>The same thing in plain English.</dd></div>
+  <div><dt><code>code</code></dt><dd>The code's <code>id</code>, the ways it can change, and whether it can call other contracts. <code>null</code> for a built-in token.</dd></div>
+  <div><dt><code>changedSinceKnown</code></dt><dd><code>true</code> or <code>false</code> when you sent <code>knownCode</code>, otherwise <code>null</code>.</dd></div>
+  <div><dt><code>namedAdmins</code></dt><dd>Addresses stored under names such as <code>Admin</code> or <code>Owner</code>, and how many signatures each one needs.</dd></div>
+  <div><dt><code>token</code></dt><dd>For a built-in token: the asset, its issuer, and whether the issuer can freeze or claw back balances.</dd></div>
+  <div><dt><code>live</code></dt><dd>Stellar contracts expire unless somebody extends them. This says how many days are left.</dd></div>
+  <div><dt><code>readFrom</code></dt><dd>The network and the ledger number the facts come from.</dd></div>
+  <div><dt><code>limits</code></dt><dd>What this answer does not prove, for this contract.</dd></div>
+</dl>
+</section>
+
+<section id="verdicts">
+<h2>The four verdicts</h2>
+<dl class="fields">
+  <div><dt><code>SEALED</code></dt><dd>The code has no way to replace itself.</dd></div>
+  <div><dt><code>CHANGEABLE</code></dt><dd>It can replace itself, or it runs code that another contract holds.</dd></div>
+  <div><dt><code>BUILT_IN_TOKEN</code></dt><dd>A standard Stellar asset. Its code is part of the network, so look at what the issuer can do in <code>token</code>.</dd></div>
+  <div><dt><code>NOT_FOUND</code></dt><dd>No live contract at that address. This is an answer, so it is charged.</dd></div>
+</dl>
+</section>
+
+<section id="free">
+<h2>What is never charged</h2>
+<p>Your payment is checked first, and only taken when there is an answer. These cost nothing, even with a signed payment attached:</p>
+<dl class="fields">
+  <div><dt>400</dt><dd>No <code>contract</code>, or not a valid contract address.</dd></div>
+  <div><dt>400</dt><dd>An account address, which starts with <code>G</code>, where a contract belongs.</dd></div>
+  <div><dt>400</dt><dd>A malformed <code>knownCode</code>, or an unknown <code>network</code>.</dd></div>
+  <div><dt>502</dt><dd>The chain could not be read, or the code could not be understood. Ask again later.</dd></div>
+</dl>
+</section>
+
+<section id="watch">
+<h2>Watch a contract</h2>
+<p>Keep <code>code.id</code> from the first answer and send it next time as <code>knownCode</code>:</p>
+<pre tabindex="0"><code>{
+  "contract": "CAFJZQWSED6YAWZU3GWRTOCNPPCGBN32L7QV43XX5LZLFTK6JLN34DLN",
+  "knownCode": "&lt;code.id from your last answer&gt;"
+}</code></pre>
+<p>If <code>changedSinceKnown</code> comes back <code>true</code>, the address now runs a different program from the one you checked. <a href="/#swap">See one do it</a>.</p>
+</section>
+
+<section id="how">
+<h2>How it decides</h2>
+<p>A Stellar contract can only touch the ledger through functions the network gives it, and its code has to list the ones it uses. Two of them replace the contract's own code:</p>
+<ul class="plain"><li><code>update_current_contract_wasm</code></li><li><code>update_current_contract_executable_ref</code></li></ul>
+<p>If neither is on the list, the contract has no way to do it. Sealed reads that list and never runs the code. When a contract uses a function Sealed does not know yet, it answers 502 and never <code>SEALED</code>.</p>
+</section>
+
+<section id="not-proven">
+<h2>What it does not prove</h2>
+<ul class="plain">
+  <li><b>Sealed does not mean safe.</b> Code that cannot change can still have bugs.</li>
+  <li><b>Changeable is not an accusation.</b> Upgrades are also how teams fix security bugs.</li>
+  <li><b>A named admin is a clue, not proof.</b> Sealed does not check that the admin controls upgrades, or whether a vote or a delay applies.</li>
+  <li><b>It does not follow calls.</b> A sealed contract can depend on one that changes.</li>
+</ul>
+</section>
+
+<section id="own">
+<h2>Run your own</h2>
+<p>Look a contract up from your terminal, free and without a key:</p>
+<pre tabindex="0"><code>git clone https://github.com/martinvibes/sealed && cd sealed
+npm ci
+node scripts/look.mjs CAFJZQWSED6YAWZU3GWRTOCNPPCGBN32L7QV43XX5LZLFTK6JLN34DLN</code></pre>
+<p>To sell answers yourself, put your receiving address in <code>wasit.config.json</code> and run <code>npm start</code>. It uses testnet unless you set <code>X402_NETWORK=stellar:pubnet</code> and give it an OpenZeppelin key. The server never holds a Stellar secret key. <a href="https://github.com/martinvibes/sealed#try-it">The README has every step</a>.</p>
+</section>
+</main>
+</div>
+
+<footer><div class="wrap">
+  <p class="closing">Ask before you trust.</p>
+  <div class="actions"><a class="button" href="/">Check a contract</a><a class="button outline" href="https://github.com/martinvibes/sealed">The code on GitHub</a></div>
+  <p>Writing an agent? Give it <a href="/llms.txt">the plain-text version</a>.</p>
+</div></footer>
+</body>
+</html>

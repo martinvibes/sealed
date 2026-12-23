@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sealed: can this Stellar contract still change?</title>
+<meta name="description" content="A Stellar contract can swap its own code and keep its address. Sealed reads the code and says whether it still can. Free to look here, $0.01 a call for agents, over x402.">
+<meta name="theme-color" content="#0537e7">
+<meta property="og:title" content="The address stays. The code can change.">
+<meta property="og:description" content="Sealed reads a Stellar contract's code and says whether it can still replace itself.">
+<meta property="og:image" content="https://sealed-stellar.vercel.app/card.png">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/mark.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/host-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/site.css">
+<script type="module" src="/page.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the page</a>
+
+<p class="notice">Lookups here read the real mainnet. <b>The paid API on this site takes test money only.</b></p>
+
+<header class="top"><div class="nav wrap">
+  <a class="logo" href="/"><img src="/mark.svg" alt="" width="34" height="34">Sealed</a>
+  <nav aria-label="Main">
+    <a class="wide" href="#swap">See it happen</a>
+    <a class="wide" href="#pay">Pay like an agent</a>
+    <a class="wide" href="#survey">Survey</a>
+    <a href="/docs/">Docs</a>
+  </nav>
+  <a class="button small" href="https://github.com/martinvibes/sealed">GitHub</a>
+</div></header>
+
+<main id="main">
+<section class="hero wrap" aria-label="Look up a contract">
+  <div class="ask">
+    <h1 id="headline"><span>The address stays.</span> <span class="lime">The code can change.</span></h1>
+    <p class="lead" id="lead" aria-live="polite">A Stellar contract can swap its own code and keep the same address. Sealed reads the code and tells you whether it still can.</p>
+
+    <form id="look" novalidate>
+      <label for="contract">Contract address</label>
+      <div class="field">
+        <input id="contract" name="contract" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="C…" aria-describedby="look-note look-error">
+        <button class="button" type="submit">Check it</button>
+      </div>
+      <fieldset class="switch">
+        <legend class="hidden">Network</legend>
+        <label><input type="radio" name="network" value="mainnet" checked><span>Mainnet</span></label>
+        <label><input type="radio" name="network" value="testnet"><span>Testnet</span></label>
+      </fieldset>
+      <p class="error" id="look-error" role="alert" hidden></p>
+      <p class="note" id="look-note">Free here: your browser reads the chain itself. Try
+        <button type="button" class="link" data-contract="CAFJZQWSED6YAWZU3GWRTOCNPPCGBN32L7QV43XX5LZLFTK6JLN34DLN" data-network="mainnet">a contract in use</button>,
+        <button type="button" class="link" data-contract="CBATY6JBO4JX27E22UCD466BFZXMQGNASTB4UJVTOAZWBTCDUMBUYXVU" data-network="testnet">one we locked</button> or
+        <button type="button" class="link" data-contract="CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75" data-network="mainnet">the USDC token</button>.
+      </p>
+    </form>
+
+    <div id="result" hidden>
+      <dl id="facts"></dl>
+      <details><summary>What this does not check</summary><ul id="limits"></ul></details>
+      <details><summary>The full answer, as an agent gets it</summary><pre id="json" tabindex="0"></pre></details>
+    </div>
+  </div>
+
+  <figure class="seal" id="hero-seal">
+    <figcaption>Every dot is a byte of a real contract's code. The six lime ones are a door: they let it replace itself.</figcaption>
+  </figure>
+</section>
+
+<section class="ticker" aria-label="What this code asks the network for">
+  <p>This code asks the network to</p>
+  <div class="belt"><ul id="functions">
+    <li>get_contract_data</li><li>has_contract_data</li><li>put_contract_data</li><li>require_auth</li><li class="lime">update_current_contract_wasm</li>
+  </ul></div>
+  <button type="button" id="pause" aria-pressed="false">Pause</button>
+</section>
+
+<section class="swap" id="swap" aria-labelledby="swap-title">
+  <div class="wrap">
+    <div class="head"><h2 id="swap-title"><span>One address,</span> <span class="lime">three programs.</span></h2>
+    <p class="measure">We put this contract on Stellar's testnet and changed its code twice. Nothing about the address gave it away.</p></div>
+    <p class="address"><span>CBATY6JBO4JX27E22UCD466BFZXM</span><span>QGNASTB4UJVTOAZWBTCDUMBUYXVU</span></p>
+
+    <div class="stage">
+      <figure class="seal" id="swap-seal"><figcaption class="hidden">The contract's code, one dot for each byte.</figcaption></figure>
+      <div class="reading">
+        <div class="switch" role="radiogroup" aria-label="Version of the code">
+          <label><input type="radio" name="stop" value="fair" checked><span>Deployed</span></label>
+          <label><input type="radio" name="stop" value="greedy"><span>Swapped</span></label>
+          <label><input type="radio" name="stop" value="locked"><span>Locked</span></label>
+        </div>
+        <div aria-live="polite">
+          <p class="fee"><span id="fee">1%</span> fee on every payment</p>
+          <p id="stop-text"></p>
+          <p>Sealed says <b class="lime" id="stop-verdict">CHANGEABLE</b></p>
+        </div>
+        <p><a id="stop-tx" href="https://stellar.expert/explorer/testnet/tx/c384f23de87972bcfea3ba9f50f3d00a10058cf0177ab2d7865f6682eec414d7">See this transaction on Stellar</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="pay" id="pay" aria-labelledby="pay-title">
+  <div class="wrap">
+    <div>
+      <h2 id="pay-title"><span>Let your browser</span> <span class="lime">be the agent.</span></h2>
+      <p class="measure">An AI agent has no account and no card, so it pays per question. Press the button and this tab does the same: it opens a throwaway wallet, gets free test money, pays one cent and gets its answer.</p>
+      <p class="measure">The transactions on the receipt are real, on Stellar's testnet. It takes about half a minute the first time.</p>
+      <button class="button" id="buy" type="button">Pay $0.01 in test money</button>
+      <p class="note">Asking about <code id="buy-about">CAFJ…4DLN</code>. Look up another contract above to ask about that one.</p>
+    </div>
+    <div class="paper"><div class="receipt" aria-live="polite">
+      <p class="store">Sealed</p>
+      <ol id="lines"><li><span>One answer</span><span>$0.01</span></li><li class="waiting"><span>Waiting for a customer</span></li></ol>
+      <div id="bought" hidden><p class="big" id="bought-verdict"></p><p id="bought-summary"></p></div>
+    </div></div>
+  </div>
+</section>
+
+<section class="survey wrap" id="survey" aria-labelledby="survey-title">
+  <h2 id="survey-title"><span>99 contracts in use.</span> <span class="lime">64 can still change.</span></h2>
+  <div class="groups" id="groups"></div>
+  <p class="measure note">Contracts called on mainnet in 280 ledgers, spread over the 14 days to 22 December 2026. Four more could not be read and are left out. A sample like this finds busy contracts more easily than quiet ones. <a href="https://github.com/martinvibes/sealed#the-survey">Run it yourself</a>.</p>
+</section>
+
+<section class="honest" aria-labelledby="honest-title">
+  <div class="wrap">
+    <h2 id="honest-title"><span>Sealed does not</span> <span class="lime">mean safe.</span></h2>
+    <div class="columns">
+      <p><b>Fixed code can have bugs</b>Sealed says whether the code can change, not whether it is good.</p>
+      <p><b>Changing is not cheating</b>Upgrades are also how teams fix security bugs.</p>
+      <p><b>It does not follow calls</b>A sealed contract can still depend on one that changes. The answer tells you when it makes calls.</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p class="closing">Ask before you trust.</p>
+    <div class="actions"><a class="button" href="#main">Check a contract</a><a class="button outline" href="/docs/">Read the docs</a></div>
+    <p>Sealed passes <a href="https://github.com/martinvibes/sealed#checked-with-wasit">all 11 Wasit checks on testnet</a>. It is open source, under the MIT license: <a href="https://github.com/martinvibes/sealed">the code on GitHub</a>.</p>
+  </div>
+</footer>
+</body>
+</html>

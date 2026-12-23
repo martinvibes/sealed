@@ -1,14 +1,15 @@
 {
-  "name": "wasit-starter",
+  "name": "sealed",
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "A small x402 seller on Stellar, testnet and mainnet, with Wasit's config and GitHub workflow.",
+  "description": "Can the code at this Stellar contract address still be changed? A paid API over x402.",
   "license": "MIT",
   "scripts": {
     "start": "node server.mjs",
     "test": "node --test test/*.test.mjs",
-    "test:template": "node --test test/template/*.test.mjs"
+    "test:template": "node --test test/template/*.test.mjs",
+    "build": "esbuild site/chain.mjs --bundle --minify --format=esm --target=es2022 --define:global=globalThis --inject:site/buffer.mjs --legal-comments=none --outfile=public/chain.js"
   },
   "dependencies": {
     "@stellar/stellar-sdk": "16.4.1",
@@ -19,5 +20,8 @@
   },
   "engines": {
     "node": ">=22"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
   }
 }

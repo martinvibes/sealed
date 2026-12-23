@@ -1,0 +1,41 @@
+# Sealed
+
+> Can the code at this Stellar contract address still be changed, and by whom? One paid HTTP call, $0.01 in USDC over x402 v2. No account, no API key.
+
+This deployment takes test money only: USDC on stellar:testnet. The contracts it looks up are on mainnet unless you say otherwise.
+
+## Ask
+
+POST https://sealed-stellar.vercel.app/check
+content-type: application/json
+
+{"contract": "C...", "network": "mainnet", "knownCode": "<code.id from an earlier answer>"}
+
+- contract (required): a Stellar contract address, which starts with C.
+- network (optional): where to look the contract up, "mainnet" (default) or "testnet". Not the network you pay on.
+- knownCode (optional): code.id from an earlier answer. changedSinceKnown then says whether the code changed since.
+
+Without a payment the answer is 402 and the price is in the PAYMENT-REQUIRED header. Scheme: exact. Network fees are sponsored.
+
+## Act on `verdict`
+
+- SEALED: the code has no way to replace itself.
+- CHANGEABLE: it can replace itself, or it runs code that another contract holds. Look at namedAdmins, and keep code.id to check again before you rely on the contract.
+- BUILT_IN_TOKEN: a standard Stellar asset. Look at token: canFreeze, canClawBack, needsApproval.
+- NOT_FOUND: no live contract at that address.
+
+Other fields: summary, code, changedSinceKnown, namedAdmins, token, live, readFrom, limits.
+
+## Never charged
+
+400 (bad request, or an account address G... in place of a contract) and 502 (the chain could not be read, or the code could not be understood).
+
+## Limits
+
+SEALED does not mean safe or correct. CHANGEABLE is not an accusation. Named admins are a clue, not proof. The contracts it calls are not checked.
+
+## More
+
+- Docs: https://sealed-stellar.vercel.app/docs/
+- A working agent: https://github.com/martinvibes/sealed/blob/main/examples/agent.mjs
+- Source: https://github.com/martinvibes/sealed

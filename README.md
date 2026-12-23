@@ -9,6 +9,11 @@ On Stellar, a contract can replace its own code and keep its address. In a surve
 **64 of 99 could do it**, and in 20 of those the named admin needs only one signature ([the survey](#the-survey)).
 An agent that checked a contract last week cannot tell from the address that it is a different program today.
 
+**Try it: [sealed-stellar.vercel.app](https://sealed-stellar.vercel.app)**, with [docs](https://sealed-stellar.vercel.app/docs/).
+Look a contract up for free, or let the page open a throwaway wallet and pay the API $0.01 in test money.
+
+[![The page: a contract's code drawn as a seal, with the bytes that let it change standing open](public/card.png)](https://sealed-stellar.vercel.app)
+
 ## Watch it happen
 
 One contract on testnet, `CBATY6JBO4JX27E22UCD466BFZXMQGNASTB4UJVTOAZWBTCDUMBUYXVU`, changed twice on 23 December 2026.
@@ -25,7 +30,8 @@ The contract is in [`demo/`](demo/src/lib.rs). It was made for this and holds no
 
 ## Ask
 
-`POST /check`, $0.01 a call.
+`POST https://sealed-stellar.vercel.app/check`, $0.01 a call. This address takes test money only: USDC on Stellar testnet.
+[`examples/agent.mjs`](examples/agent.mjs) is a whole paying agent in under 25 lines.
 
 | Field | Required | Meaning |
 | --- | --- | --- |
@@ -82,6 +88,11 @@ npm test
 node scripts/look.mjs CAFJZQWSED6YAWZU3GWRTOCNPPCGBN32L7QV43XX5LZLFTK6JLN34DLN
 ```
 
+### Run the page
+
+`npm run build`, then `npm start`, and open http://127.0.0.1:4413. The build bundles the part of the page that talks to
+Stellar, which runs the same code as the API.
+
 ### Run the paid API on testnet
 
 1. In `wasit.config.json`, set `environments.testnet.pinned.payTo` to your receiving address. It needs test XLM and a
@@ -96,6 +107,10 @@ node scripts/look.mjs CAFJZQWSED6YAWZU3GWRTOCNPPCGBN32L7QV43XX5LZLFTK6JLN34DLN
 
 The seller holds no Stellar secret key. The facilitator settles each payment and pays the network fee.
 
+When Stellar is busy it turns away transactions that bid too low a fee, and the public testnet facilitator bids the
+minimum. Sealed then sends the same signed payment again, up to three times. That cannot charge anybody twice: the payment
+was never accepted, and its signature works only once.
+
 ## Checked with Wasit
 
 [Wasit](https://github.com/wasit-labs/wasit) checks that a paid API keeps its side of the deal. What was run, and what
@@ -105,6 +120,7 @@ happened, is in [UX-SESSION.md](UX-SESSION.md).
 | --- | --- |
 | Testnet, all 11 checks, from the terminal | X402-01 to X402-11 pass ([its payment](https://stellar.expert/explorer/testnet/tx/8f846ceeeeeaae67b6bf0dc579d4dde8af9f8ed0457d2589bd1b8401c94a0393)) |
 | Testnet, all 11 checks, on a push to `main` | X402-01 to X402-11 pass ([the run](https://github.com/martinvibes/sealed/actions/runs/51279993968)) |
+| **The live site**, all 11 checks, on testnet | X402-01 to X402-11 pass ([its payment](https://stellar.expert/explorer/testnet/tx/6bf44d92403349f809ac94f4237c1cd8c29fc5653b9601d28eb334d8a6410682)) |
 | Mainnet, free checks, from the terminal | X402-01 to X402-05 pass. Nothing was paid |
 | Mainnet, free checks, on a push to `main` | X402-01 to X402-05 pass ([the run](https://github.com/martinvibes/sealed/actions/runs/51284373452)) |
 
@@ -125,6 +141,9 @@ printf 'OZ mainnet key: '; read -rs OZ_API_KEY; echo; export OZ_API_KEY
 X402_NETWORK=stellar:pubnet npm start
 # Terminal 2:
 npx -y @wasit-dev/cli@0.8.0 run --read-only --env mainnet
+
+# D. The live site, on testnet. Leave out --read-only, and set the payer as in B, for all 11 checks
+npx -y @wasit-dev/cli@0.8.0 run --read-only --env testnet-deployed
 ```
 
 In GitHub Actions, the free checks run on every pull request. A push to `main` runs all 11 on testnet and the free
@@ -180,6 +199,10 @@ A sample finds busy contracts more easily than quiet ones, so this describes con
 | `src/inspect.mjs` | Ledger entries in, verdict out. No network access |
 | `src/explain.mjs` | The summary and the limits, in plain English |
 | `src/ledger.mjs` | Reads the public RPC servers, with a time limit and a backup |
+| `src/request.mjs` | What a request must look like, shared by the API and the page |
+| `src/patient.mjs` | Settles again when Stellar was too busy to take a payment |
+| `public/`, `site/` | The page and the docs, and the source of the bundle that runs Sealed in the browser |
+| `examples/agent.mjs` | An agent that pays for one answer |
 | `server.mjs`, `src/settings.mjs` | Start the seller, choose the network and facilitator (from the starter) |
 | `scripts/look.mjs`, `scripts/survey.mjs` | A free lookup, and the survey |
 | `demo/` | The testnet contract that swaps its own code. Nothing in the API uses it |

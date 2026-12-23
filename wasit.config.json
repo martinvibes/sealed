@@ -18,6 +18,15 @@
         "asset": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA"
       }
     },
+    "testnet-deployed": {
+      "baseUrl": "https://sealed-stellar.vercel.app",
+      "network": "stellar:testnet",
+      "operatedByMe": true,
+      "pinned": {
+        "payTo": "GAPI4FDL6HV5YP3NNIYAEFVI4R5QZNVNMHYGTHEF4TBPFWAVRWZSLFYH",
+        "asset": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA"
+      }
+    },
     "mainnet": {
       "baseUrl": "http://127.0.0.1:4414",
       "network": "stellar:pubnet",

@@ -10,27 +10,15 @@
 import express from "express";
 import { paymentMiddlewareFromConfig } from "@x402/express";
 import { ExactStellarScheme } from "@x402/stellar/exact/server";
-import { StrKey } from "@stellar/stellar-sdk";
 import { explain } from "./explain.mjs";
 import { LookupError, inspect } from "./inspect.mjs";
 import { createLedger } from "./ledger.mjs";
+import { problemWith } from "./request.mjs";
 
 export const PRICE = "$0.01"; // keep it low: on mainnet the run pays it with your own funds
 export const LIFETIME_SECONDS = 60; // how long a signed payment stays valid (maxTimeoutSeconds); X402-11 needs 30 to 300
 export const ROUTE = "/check";
 const LOOKUP_MS = 10_000; // for the whole lookup, well inside the payment's lifetime
-
-/** Why this request is refused, or undefined when it is fine. */
-function problemWith({ contract, knownCode, network }) {
-  if (typeof contract !== "string") return "contract is required: a Stellar contract address (C...)";
-  if (StrKey.isValidEd25519PublicKey(contract)) return "contract is an account address (G...), not a contract address (C...)";
-  if (!StrKey.isValidContract(contract)) return "contract is not a valid Stellar contract address (C...)";
-  if (knownCode !== undefined && !(typeof knownCode === "string" && /^[0-9a-f]{64}$/i.test(knownCode))) {
-    return "knownCode must be the code.id of an earlier answer";
-  }
-  if (!["mainnet", "testnet"].includes(network)) return 'network must be "mainnet" or "testnet"';
-  return undefined;
-}
 
 export function createRoutes({ facilitatorClient, network, payTo, read = createLedger().read }) {
   const router = express.Router();

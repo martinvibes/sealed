@@ -142,3 +142,33 @@ npx -y @wasit-dev/cli@0.8.0 run --read-only --env mainnet
 - A one-off script then added the USDC trustline. Martin approved the use of the key in a macOS prompt.
   [The transaction](https://stellar.expert/explorer/public/tx/0a8c687891cb1296f91240c3387410a441cf30d1edf89554caffb1f00ad43919)
   cost 0.00001 XLM. No USDC was sent.
+
+### 08:45 to 09:20, a web page, and putting it online
+
+- Martin asked for a page, in blue and lime, with docs. The page draws a contract's code as a round seal, one dot for each
+  byte, and the bytes that let it replace itself stand open. Lookups run Sealed's own code in the browser. A button opens a
+  throwaway testnet wallet there and pays the API.
+- Our own safety test caught the page script holding three transaction ids that were not written as explorer links. They
+  were public, but the test cannot tell, so the script now has the full links.
+- Published on Vercel at https://sealed-stellar.vercel.app, taking test money only.
+- **The first payment to the live site failed.** The API answered 402 again after the signed payment. Three more payments
+  worked, two to the live site and one to a local copy, so we ran six in a row with new wallets: four failed.
+- The reason was in the `PAYMENT-RESPONSE` header: `settle_exact_stellar_transaction_submission_failed`, with
+  `txInsufficientFee`. Testnet was busy, and the public facilitator (x402.org) bids the minimum fee. Neither the buyer nor
+  the seller can raise it. Nothing was charged.
+- **Two changes.** The live site now uses OpenZeppelin's testnet facilitator, which settled 5 of 5 in the same half hour.
+  And Sealed sends a payment again when it was turned away for this reason only (`src/patient.mjs`), for everybody who runs
+  it without a key.
+- The 402 also named an `http://` address, because Vercel ends the https connection before our server. Fixed the same way as
+  for any Express app behind a proxy.
+- After both changes, six of six payments to the live site worked.
+
+### 09:18 to 09:20, run D: all 11 checks against the live site
+
+```sh
+npx -y @wasit-dev/cli@0.8.0 run --env testnet-deployed
+```
+
+- X402-01 to X402-11 pass, `Result: 1 graded (exit 0)`, with a payer made in memory for this run.
+  [Its payment](https://stellar.expert/explorer/testnet/tx/6bf44d92403349f809ac94f4237c1cd8c29fc5653b9601d28eb334d8a6410682).
+- Pointing Wasit at the live site took one new environment in `wasit.config.json`, with the same pinned address.

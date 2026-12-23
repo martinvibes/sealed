@@ -5,8 +5,10 @@
 // The facilitator is OpenZeppelin's Built on Stellar facilitator when OZ_API_KEY is set; it pays the network fee,
 // so this server holds no Stellar secret key. On testnet without a key, the public x402.org facilitator is used.
 import fs from "node:fs";
+import { fileURLToPath } from "node:url";
 import express from "express";
 import { HTTPFacilitatorClient } from "@x402/core/server";
+import { patient } from "./src/patient.mjs";
 import { LIFETIME_SECONDS, PRICE, ROUTE, createRoutes } from "./src/routes.mjs";
 import { SettingsError, chooseFacilitator, payToFor, readListen, readNetwork } from "./src/settings.mjs";
 
@@ -63,7 +65,11 @@ console.log(
 
 const app = express();
 app.disable("x-powered-by");
-app.use(createRoutes({ facilitatorClient, network, payTo }));
+// Vercel receives the https request and passes it on. This lets a 402 name the https address the buyer really used.
+if (process.env.VERCEL) app.set("trust proxy", 1);
+// The web page and its docs. On Vercel, its own network serves public/ and this line does nothing.
+app.use(express.static(fileURLToPath(new URL("./public", import.meta.url))));
+app.use(createRoutes({ facilitatorClient: patient(facilitatorClient), network, payTo }));
 app.listen(listen.port, listen.host, () => {
   console.log(
     `seller ready on http://${listen.host}:${listen.port}${ROUTE} (POST, ${PRICE}, ${network}, ` +
