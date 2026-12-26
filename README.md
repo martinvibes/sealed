@@ -118,15 +118,17 @@ was never accepted, and its signature works only once.
 [Wasit](https://github.com/wasit-labs/wasit) checks that a paid API keeps its side of the deal. What was run, and what
 happened, is in [UX-SESSION.md](UX-SESSION.md).
 
-| Run, 23 December 2026 | Result |
+| Run, 23 to 26 December 2026 | Result |
 | --- | --- |
 | Testnet, all 11 checks, from the terminal | X402-01 to X402-11 pass ([its payment](https://stellar.expert/explorer/testnet/tx/8f846ceeeeeaae67b6bf0dc579d4dde8af9f8ed0457d2589bd1b8401c94a0393)) |
 | Testnet, all 11 checks, on a push to `main` | X402-01 to X402-11 pass ([the run](https://github.com/martinvibes/sealed/actions/runs/51279993968)) |
 | **The live site**, all 11 checks, on testnet | X402-01 to X402-11 pass ([its payment](https://stellar.expert/explorer/testnet/tx/6bf44d92403349f809ac94f4237c1cd8c29fc5653b9601d28eb334d8a6410682)) |
+| **Mainnet, all 11 checks**, from the terminal, 26 December | X402-01 to X402-11 pass ([its payment](https://stellar.expert/explorer/public/tx/45a8b6868b7ec1d2866514d04f23e1b53bf350fbdd3e14d274199eb7769425ef)) |
 | Mainnet, free checks, from the terminal | X402-01 to X402-05 pass. Nothing was paid |
 | Mainnet, free checks, on a push to `main` | X402-01 to X402-05 pass ([the run](https://github.com/martinvibes/sealed/actions/runs/51284373452)) |
 
-No USDC payment has been made on mainnet yet. The receiving account is ready for one: it has XLM and
+The paid mainnet run used funds from Wasit Labs and paid $0.01 to their receiving address. Sealed's own receiving
+account has not been paid on mainnet yet. It is ready: it has XLM and
 [a USDC trustline](https://stellar.expert/explorer/public/tx/0a8c687891cb1296f91240c3387410a441cf30d1edf89554caffb1f00ad43919).
 
 ```sh
