@@ -195,3 +195,39 @@ npx -y @wasit-dev/cli@0.8.0 run --env testnet-deployed
   The page was recorded running, with a real mainnet lookup and
   [the payment on the receipt](https://stellar.expert/explorer/testnet/tx/4b9949d8e2bd8edc16ea0cecf6dcc1750a1a70db9c25a6d40d9ecec812d9f339). Only the waiting was cut.
 - The voice is synthetic, and the subtitles are on the picture.
+
+## 26 December 2026
+
+### 04:16 to 04:21, the payer for the paid mainnet run
+
+- Sealed was chosen for a paid run on mainnet, with funds from Wasit Labs. Martin posted the agreement on
+  [the report](https://github.com/wasit-labs/wasit/issues/114).
+- **The payer** is a new account made only for this run, `GAWRETPYCHH3E6AGKPO444BDEZD2745OM2G5JQ4LCYIZO347V6PSJTO7`. Its key
+  went from memory into the Keychain on Martin's Mac and was never shown.
+- Wasit Labs sent 2 XLM, we added [the USDC trustline](https://stellar.expert/explorer/public/tx/6bb7f0f3389169a930ab14880e3f1eb1e12f1149d0e7a1403dcce6438d1446f0),
+  and they sent 0.10 USDC.
+- **A stranger wrote to the payer too.** Ten seconds after the XLM, an address that starts with `GAOL`, like the one that
+  sent it, sent 0.0001 XLM. It looks like a trick to have the wrong address copied later. We ignored it.
+
+### 04:19, the plan
+
+```sh
+npx -y @wasit-dev/cli@0.8.0 run --dry-run --env mainnet
+```
+
+- It showed the receiving address and a worst case of $0.045. It reads nothing about the payer, so our script checks the
+  payer's USDC itself before the key is unlocked.
+
+### 04:23 to 04:25, run E: all 11 checks on mainnet, with real USDC
+
+```sh
+npx -y @wasit-dev/cli@0.8.0 run --mainnet --env mainnet --ledger-dir ../wasit-logs
+```
+
+- **X402-01 to X402-11 all pass, none skipped,** on the first try. `Result: 1 graded (exit 0)`.
+- X402-06 paid $0.01 and got the answer: [the payment on mainnet](https://stellar.expert/explorer/public/tx/45a8b6868b7ec1d2866514d04f23e1b53bf350fbdd3e14d274199eb7769425ef).
+- Martin asked Claude Code to start it, and unlocked the payer's key with the Mac password. A one-off script started the
+  seller and Wasit, and kept both keys in memory.
+- The payer went from 0.10 to 0.09 USDC, and its XLM did not change.
+- `payTo` was Wasit Labs' own receiving address, as they asked, for this run only. The commit before this entry has the
+  config that was used. This one puts Sealed's own address back.
