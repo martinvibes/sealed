@@ -231,3 +231,22 @@ npx -y @wasit-dev/cli@0.8.0 run --mainnet --env mainnet --ledger-dir ../wasit-lo
 - The payer went from 0.10 to 0.09 USDC, and its XLM did not change.
 - `payTo` was Wasit Labs' own receiving address, as they asked, for this run only. The commit before this entry has the
   config that was used. This one puts Sealed's own address back.
+
+## 27 December 2026
+
+### 13:52, run F: the free checks on the live mainnet address
+
+Wasit Labs asked the chosen builders to put their endpoint live on mainnet, paid to the builder's own address.
+
+```sh
+npx -y @wasit-dev/cli@0.8.0 run --env mainnet-deployed --read-only
+```
+
+- **X402-01 to X402-05 pass,** on the first try. `Result: 1 graded (exit 0)`. X402-06 to X402-11 are skipped: this tier
+  makes no payment.
+- The address is <https://sealed-mainnet.vercel.app>. It is a second Vercel project with the same code, set to
+  `stellar:pubnet`, with its own OpenZeppelin mainnet key in Vercel's encrypted settings. `payTo` is Sealed's own address.
+- <https://sealed-stellar.vercel.app> stays on test money, so the page, the docs and the earlier testnet results still
+  hold. The new address answers `/check` and `/health`, and sends every other path to the main site.
+- What broke: Vercel set the new project up as "Other", not Express. `vercel.json` now says `express`, so both projects
+  build the same way.
