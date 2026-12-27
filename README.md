@@ -32,7 +32,11 @@ The contract is in [`demo/`](demo/src/lib.rs). It was made for this and holds no
 
 ## Ask
 
-`POST https://sealed-stellar.vercel.app/check`, $0.01 a call. This address takes test money only: USDC on Stellar testnet.
+| Address | Takes |
+| --- | --- |
+| `POST https://sealed-stellar.vercel.app/check` | Test money only: $0.01 a call, in USDC on Stellar testnet |
+| `POST https://sealed-mainnet.vercel.app/check` | **Real USDC**: $0.01 a call, on Stellar mainnet |
+
 [`examples/agent.mjs`](examples/agent.mjs) is a whole paying agent in under 25 lines.
 
 | Field | Required | Meaning |

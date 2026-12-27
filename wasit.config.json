@@ -37,6 +37,17 @@
         "payTo": "GBV67KAOCRJG573VQFUWPXX6AUPHUZS7M4YINATCO6HYWOMVKUJFRHDC",
         "asset": "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75"
       }
+    },
+    "mainnet-deployed": {
+      "baseUrl": "https://sealed-mainnet.vercel.app",
+      "network": "stellar:pubnet",
+      "operatedByMe": true,
+      "rpcUrl": "https://mainnet.sorobanrpc.com",
+      "maxRunUsd": 1,
+      "pinned": {
+        "payTo": "GBV67KAOCRJG573VQFUWPXX6AUPHUZS7M4YINATCO6HYWOMVKUJFRHDC",
+        "asset": "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75"
+      }
     }
   },
   "endpoints": [

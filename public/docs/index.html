@@ -45,7 +45,9 @@
 <p class="lead">Sealed answers that for one Stellar contract at a time. There is no account and no API key: your program pays $0.01 in USDC for each answer, over <a href="https://www.x402.org">x402</a>.</p>
 
 <div class="endpoint"><code>POST https://sealed-stellar.vercel.app/check</code><button type="button" class="link" data-copy="https://sealed-stellar.vercel.app/check">Copy</button></div>
-<p>This address takes <b class="lime">test money only</b>: USDC on Stellar's testnet. The contracts it looks up are real, on mainnet, unless you ask for testnet.</p>
+<p id="addresses">This address takes <b class="lime">test money only</b>: USDC on Stellar's testnet. For real USDC, on mainnet, send the same request to:</p>
+<div class="endpoint"><code>POST https://sealed-mainnet.vercel.app/check</code><button type="button" class="link" data-copy="https://sealed-mainnet.vercel.app/check">Copy</button></div>
+<p>Both cost $0.01 and give the same answers. The contracts they look up are real, on mainnet, unless you ask for testnet.</p>
 
 <section id="price">
 <h2>Ask for the price</h2>

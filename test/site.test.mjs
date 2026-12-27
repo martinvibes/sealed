@@ -98,3 +98,35 @@ test("the agent in the docs is the one in examples/, which has been run", () => 
   assert.equal(same.length, 10);
   for (const line of same) assert.ok(example.includes(line), `not in examples/agent.mjs: ${line}`);
 });
+
+// Two addresses run this code: one takes test money and has the page, the other takes real USDC. A buyer must never have
+// to guess which one is which.
+const config = read("../wasit.config.json").environments;
+const REAL = "https://sealed-mainnet.vercel.app";
+
+test("the address that takes real USDC pays our own account, the same one as on this computer", () => {
+  const live = config["mainnet-deployed"];
+  assert.equal(live.baseUrl, REAL);
+  assert.equal(live.network, "stellar:pubnet");
+  assert.deepEqual(live.pinned, config.mainnet.pinned);
+  assert.notEqual(live.pinned.payTo, "GDAQ5TDRWB2GJ5OKN4QZKGJDUKZ5MTUTQNO2H6SD3RIMMZXIGQI2RBCA", "Wasit Labs' address was for one run only");
+});
+
+test("the page, the docs and llms.txt say which address takes test money and which takes real USDC", () => {
+  for (const name of ["index.html", "docs/index.html", "llms.txt"]) {
+    assert.match(page(name), /test money only/, name);
+    assert.match(page(name), /real USDC/, name);
+    assert.ok(page(name).includes(`${REAL}/check`), `${name} does not give the address`);
+  }
+});
+
+test("the real money address sends every page to the site, and keeps the API to itself", () => {
+  const [redirect, ...others] = read("../vercel.json").redirects;
+  assert.equal(others.length, 0);
+  assert.deepEqual(redirect.has, [{ type: "host", value: new URL(REAL).host }]);
+  assert.equal(redirect.destination, "https://sealed-stellar.vercel.app/:path");
+  assert.equal(redirect.permanent, false);
+  const moves = new RegExp(`^/${redirect.source.slice("/:path".length)}$`);
+  for (const path of ["/", "/docs/", "/llms.txt", "/page.js"]) assert.match(path, moves);
+  for (const path of ["/check", "/health"]) assert.doesNotMatch(path, moves);
+});
